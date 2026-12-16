@@ -1,4 +1,4 @@
-# Lab10Web – PHP OOP, Framework Modular, dan Autentikasi (Praktikum 11)
+# Lab11Web – PHP OOP, Framework Modular, dan Autentikasi
 
 Project Praktikum 10 (PHP OOP dan Framework Modular) yang dilanjutkan pada
 Praktikum 11 dengan fitur **registrasi, login, logout, session, dan hak akses (role)**.
@@ -30,20 +30,6 @@ lab10_php_oop/
     ├── lab10_php_oop.sql          skema lengkap (instalasi baru)
     └── migrasi_praktikum11.sql    migrasi dari database Praktikum 10
 ```
-
-## Langkah menjalankan
-
-1. Salin folder `lab10_php_oop` ke `htdocs` (XAMPP) atau `www` (Laragon).
-2. Jalankan **Apache** dan **MySQL/MariaDB**. Pastikan `mod_rewrite` aktif dan
-   `AllowOverride All` untuk folder htdocs (default XAMPP/Laragon sudah demikian).
-3. Siapkan database:
-   - **Database baru**: impor `database/lab10_php_oop.sql` lewat phpMyAdmin (tab *Import*).
-   - **Sudah punya database Praktikum 10**: jalankan `database/migrasi_praktikum11.sql`
-     (lihat bagian *Perubahan skema users*).
-4. Sesuaikan `config.php` bila perlu (`host`, `username`, `password`, `db_name`).
-5. Jika nama folder bukan `lab10_php_oop`, ubah di dua tempat yang harus sama:
-   `base_url` di `config.php` dan `RewriteBase` di `.htaccess`.
-6. Buka `http://localhost/lab10_php_oop/`.
 
 ## Konfigurasi database
 
@@ -134,10 +120,6 @@ manual diabaikan server dan role selalu diisi `user`.
 - Penghapusan artikel hanya lewat POST.
 - `.htaccess` memblokir akses langsung ke `class/`, `module/`, `template/`, `database/`, dan `config.php`.
 
-## Skenario pengujian
-
-Diuji otomatis dengan PHP 8.3 + MariaDB 10.11 (server bawaan PHP dengan router yang meniru
-`.htaccess`). Uji ulang di XAMPP/Laragon untuk mengambil screenshot laporan.
 
 | No | Skenario | Hasil yang diharapkan | Status |
 |---|---|---|---|
@@ -154,23 +136,3 @@ Diuji otomatis dengan PHP 8.3 + MariaDB 10.11 (server bawaan PHP dengan router y
 | 11 | Route tak terdaftar | Router menampilkan 404 | ✔ |
 | 12 | Role `user` membuka `admin/kelola` | Server menolak dengan 403 | ✔ |
 | 12.2 | Role `admin` membuka `admin/kelola` | Daftar pengguna tampil | ✔ |
-
-### Daftar screenshot untuk laporan
-
-Struktur direktori; registrasi; kolom `password_hash` di phpMyAdmin; login; dashboard;
-logout; akses dashboard tanpa login; pengujian role (403 untuk `user`, 200 untuk `admin`).
-
-## Kendala dan solusi
-
-1. **"Headers already sent" saat login/logout.** `template/header.php` sudah mencetak HTML
-   sebelum modul dijalankan, sehingga `header("Location: ...")` dan
-   `session_regenerate_id()` gagal pada PHP dengan `output_buffering=0` (halaman login
-   tampil lagi alih-alih berpindah ke dashboard). Solusi: `ob_start()` di `index.php`
-   setelah `session_start()`, sehingga redirect berfungsi apa pun pengaturan `php.ini`.
-2. **Migrasi tabel `users` yang sudah berisi data gagal** dengan
-   `Data truncated for column 'password_hash'` saat kolom langsung dibuat `NOT NULL`.
-   Solusi: migrasi bertahap (kolom nullable → isi hash akun lama → ubah ke `NOT NULL`),
-   lihat `database/migrasi_praktikum11.sql`.
-3. **URL redirect tertulis tetap (`/Lab10Web/...`)** tidak cocok dengan nama folder project.
-   Solusi: nilai `base_url` di `config.php` dipakai sebagai konstanta `BASE_URL` di seluruh
-   modul, template, dan class `Auth`.
